@@ -1,0 +1,57 @@
+[package]
+name = "pqc-certs"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.87"
+authors = ["Kenneth Harper"]
+license = "MIT OR Apache-2.0"
+description = "100% Post-Quantum Native Certificates, Dual-Signed Validator Rosters, Fail-Closed Revocation, and RFC 9881 / RFC 9909 X.509 & PKCS#8 Bridge (ML-DSA / SLH-DSA / FN-DSA / ML-KEM)"
+homepage = "https://0x307.com/crates"
+repository = "https://github.com/0x307/pqc-certs"
+documentation = "https://docs.rs/pqc-certs"
+readme = "README.md"
+keywords = ["post-quantum", "certificates", "ml-dsa", "ml-kem", "x509"]
+categories = ["cryptography", "network-programming", "no-std", "wasm"]
+
+[features]
+default = ["std", "ml-dsa", "slh-dsa", "ml-kem", "x509"]
+std = [
+    "pqc-sig/std",
+    "pqc-kem?/std",
+    "serde/std",
+    "serde_json/std",
+    "zeroize/std",
+    "thiserror/std",
+    "sha3/std",
+    "subtle/std",
+    "der?/std",
+]
+ml-dsa = ["pqc-sig/ml-dsa"]
+slh-dsa = ["pqc-sig/slh-dsa"]
+fndsa = ["pqc-sig/fndsa"]
+ml-kem = ["dep:pqc-kem"]
+x509 = ["dep:der", "dep:const-oid"]
+hybrid = []
+
+[dependencies]
+pqc-sig = { version = "0.6.0", path = "../pqc-sig", default-features = false }
+pqc-kem = { version = "0.4.0", path = "../pqc-kem", default-features = false, features = ["ml-kem"], optional = true }
+
+# Cryptographic hashing, sponge KDF (FIPS 202 SHA3-256 & SHAKE256), constant-time ops & zeroization
+sha3 = { version = "0.10.9", default-features = false }
+subtle = { version = "2.6.1", default-features = false }
+zeroize = { version = "1.9.2", default-features = false, features = ["alloc", "derive"] }
+rand_core = { version = "0.6.4", default-features = false }
+
+# Optional RFC 9881 / IETF LAMPS Pure-PQC X.509 v3 DER/PEM bridge
+der = { version = "0.8.3", default-features = false, features = ["alloc", "oid", "derive"], optional = true }
+const-oid = { version = "0.10.3", default-features = false, optional = true }
+
+# Encoding & serialization (`no_std` + `alloc` compatible)
+base64ct = { version = "1.8.3", default-features = false, features = ["alloc"] }
+serde = { version = "1.0.230", default-features = false, features = ["alloc", "derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["alloc"] }
+thiserror = { version = "2.0.21", default-features = false }
+
+[dev-dependencies]
+rand = { version = "0.8", features = ["std_rng", "getrandom"] }

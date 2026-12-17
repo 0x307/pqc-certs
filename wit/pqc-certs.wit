@@ -1,0 +1,58 @@
+// WIT Component Model interface for `pqc-certs` (`wasm32-wasip2`).
+// Complements `pqc-sig`, `pqc-kem`, `erand-nats`, and `witan`.
+package x307:pqc-certs@0.1.0;
+
+/// Canonical post-quantum certificate, dual-signed roster, and revocation verification.
+interface cert-verifier {
+    /// Security strength floor for pure-PQC verification.
+    enum security-level {
+        level1,
+        level2,
+        level3,
+        level5,
+    }
+
+    /// Summary of a verified post-quantum peer certificate.
+    record verified-peer-info {
+        common-name: string,
+        node-id: option<string>,
+        cert-fingerprint-hex: string,
+        sig-algorithm: string,
+        kem-algorithm: option<string>,
+        provenance: string,
+    }
+
+    /// Verify a canonical `PQC1CERT` or PEM certificate against a serialized trust bundle.
+    verify-cert: func(
+        cert-bytes: list<u8>,
+        intermediates: list<list<u8>>,
+        now-unix: u64,
+        expected-epoch: option<u64>,
+        min-level: security-level,
+    ) -> result<verified-peer-info, string>;
+
+    /// Verify a dual-signed or k-of-n `PQC1ROST` validator roster.
+    verify-roster: func(
+        roster-bytes: list<u8>,
+        now-unix: u64,
+        expected-epoch: option<u64>,
+        min-level: security-level,
+    ) -> result<u16, string>;
+}
+
+/// I/O-free PQ-TAP v1 mutual post-quantum transport handshake & encrypted record framing.
+interface pqtap-transport {
+    /// Export a 32-byte channel-bound local NATS broker credential token from an active session.
+    export-local-broker-token: func(session-id: u64, broker-id: string) -> result<list<u8>, string>;
+
+    /// Seal an outbound application frame with ChaCha20-Poly1305.
+    seal-record: func(session-id: u64, plaintext: list<u8>, aad: list<u8>) -> result<list<u8>, string>;
+
+    /// Open and authenticate an inbound PQ-TAP application frame.
+    open-record: func(session-id: u64, frame: list<u8>, aad: list<u8>) -> result<list<u8>, string>;
+}
+
+world pqc-certs-component {
+    export cert-verifier;
+    export pqtap-transport;
+}
