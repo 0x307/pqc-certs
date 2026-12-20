@@ -581,13 +581,13 @@ impl CustomExtension {
 }
 
 /// First-class compliance & regulatory audit capability scope bound into a `DualPqcCert`
-/// (authorizing an app audit logger or independent legal/financial regulator escrow key on `aethel-chain`).
+/// (authorizing an app audit logger or an independent legal/financial regulator escrow key on a ledger or audit service).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ComplianceAuditScope {
-    /// Application identifier (e.g., `"newztr"`, `"quebz"`, `"3gu5"`, `"aethel-signin"`).
+    /// Application identifier (e.g., `"mail"`, `"drive"`, `"chat"`).
     pub app_id: String,
-    /// Target blockchain / network identifier (e.g., `"AETHEL_foundation1-v3_BLOCKS"` or genesis hex).
-    pub chain_network: String,
+    /// Target ledger or service network identifier (e.g., `"example-network-1"` or a genesis hash in hex).
+    pub network: String,
     /// Whether this certificate is authorized to act as an independent regulator escrow recipient.
     pub regulator_escrow: bool,
     /// Allowed compliance audit route (e.g., `"private_record"` or `"audit"`).
@@ -598,12 +598,12 @@ impl ComplianceAuditScope {
     /// Creates a new `ComplianceAuditScope` for an application audit logger.
     pub fn new_app_logger(
         app_id: impl Into<String>,
-        chain_network: impl Into<String>,
+        network: impl Into<String>,
         allowed_route: impl Into<String>,
     ) -> Self {
         Self {
             app_id: app_id.into(),
-            chain_network: chain_network.into(),
+            network: network.into(),
             regulator_escrow: false,
             allowed_route: allowed_route.into(),
         }
@@ -612,12 +612,12 @@ impl ComplianceAuditScope {
     /// Creates a new `ComplianceAuditScope` for an independent legal/financial regulator escrow key.
     pub fn new_regulator_escrow(
         auditor_id: impl Into<String>,
-        chain_network: impl Into<String>,
+        network: impl Into<String>,
         allowed_route: impl Into<String>,
     ) -> Self {
         Self {
             app_id: auditor_id.into(),
-            chain_network: chain_network.into(),
+            network: network.into(),
             regulator_escrow: true,
             allowed_route: allowed_route.into(),
         }
@@ -631,7 +631,7 @@ impl ComplianceAuditScope {
             )));
         }
         w.write_str(&self.app_id)?;
-        w.write_str(&self.chain_network)?;
+        w.write_str(&self.network)?;
         w.write_bool(self.regulator_escrow);
         w.write_str(&self.allowed_route)
     }
@@ -640,7 +640,7 @@ impl ComplianceAuditScope {
     pub fn decode(r: &mut CanonicalReader<'_>) -> CertResult<Self> {
         Ok(Self {
             app_id: r.read_str(MAX_CLAIM_STR_LEN)?,
-            chain_network: r.read_str(MAX_CLAIM_STR_LEN)?,
+            network: r.read_str(MAX_CLAIM_STR_LEN)?,
             regulator_escrow: r.read_bool()?,
             allowed_route: r.read_str(MAX_CLAIM_STR_LEN)?,
         })

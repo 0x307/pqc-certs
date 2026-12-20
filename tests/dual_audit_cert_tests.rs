@@ -10,8 +10,8 @@ use rand::rngs::OsRng;
 fn dual_pqc_audit_cert_issue_verify_expiry_and_revocation() {
     let signer = DualSigner::generate_ml_dsa_65_shake_192f(
         &mut OsRng,
-        "newztr-cert-lat",
-        "newztr-cert-hash",
+        "audit-cert-lat",
+        "audit-cert-hash",
     )
     .expect("dual signer");
     let kem = MlKem1024Keypair::generate(&mut OsRng).expect("ml-kem-1024");
@@ -19,11 +19,11 @@ fn dual_pqc_audit_cert_issue_verify_expiry_and_revocation() {
 
     let cert = DualPqcCert::issue_self_signed(
         &mut OsRng,
-        SubjectIdentity::new("newztr.audit.node-1").with_organization("0x307"),
+        SubjectIdentity::new("mail.audit.node-1").with_organization("0x307"),
         &signer,
         Some(kem.public_key()),
         ValidityWindow::new(now - 60, now + 86_400).unwrap(),
-        ComplianceAuditScope::new_app_logger("newztr", "AETHEL_foundation1-v3_BLOCKS", "private_record"),
+        ComplianceAuditScope::new_app_logger("mail", "example-network-1", "private_record"),
     )
     .expect("issue DualPqcCert");
 

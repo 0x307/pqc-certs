@@ -28,7 +28,7 @@ use crate::revocation::RevocationRegistry;
 pub const DUAL_AUDIT_CERT_CONTEXT: SigningContext<'static> = SigningContext::new(
     "pqc-certs",
     1,
-    "aethel",
+    "0x307",
     SignerRole::AuditLogger,
     "dual-pqc-audit-cert-v1",
 );
@@ -74,7 +74,7 @@ impl TbsDualPqcCert {
         tr.append_u64(b"not_before", self.validity.not_before_unix);
         tr.append_u64(b"not_after", self.validity.not_after_unix);
         tr.append_bytes(b"app_id", self.audit_scope.app_id.as_bytes());
-        tr.append_bytes(b"chain_net", self.audit_scope.chain_network.as_bytes());
+        tr.append_bytes(b"network", self.audit_scope.network.as_bytes());
         tr.append_u64(b"escrow", u64::from(self.audit_scope.regulator_escrow));
         tr.append_bytes(b"route", self.audit_scope.allowed_route.as_bytes());
         tr.as_bytes().to_vec()
