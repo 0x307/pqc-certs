@@ -1,6 +1,6 @@
 [package]
 name = "pqc-certs"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2021"
 rust-version = "1.87"
 authors = ["Kenneth Harper"]
@@ -34,7 +34,7 @@ x509 = ["dep:der", "dep:const-oid"]
 hybrid = []
 
 [dependencies]
-pqc-sig = { version = "0.6.0", path = "../pqc-sig", default-features = false }
+pqc-sig = { version = "0.6.2", path = "../pqc-sig", default-features = false }
 pqc-kem = { version = "0.4.0", path = "../pqc-kem", default-features = false, features = ["ml-kem"], optional = true }
 
 # Cryptographic hashing, sponge KDF (FIPS 202 SHA3-256 & SHAKE256), constant-time ops & zeroization
