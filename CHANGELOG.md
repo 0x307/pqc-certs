@@ -2,6 +2,12 @@
 
 All notable changes to `pqc-certs` are documented in this file in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
+## [0.3.1] - 2026-12-21
+
+- Added `DualPqcCert`, a dual-signed (ML-DSA-65 and SLH-DSA) audit certificate, with `TbsDualPqcCert` and the `DUAL_AUDIT_CERT_CONTEXT` domain label, and `ComplianceAuditScope` in the claims.
+- Requires `pqc-sig` 0.6.2 for the `AuditLogger` role.
+- Known gap: the certificate transcript covers only the common names of subject and issuer and omits `dual_policy`. Not changed here, since changing it alters the signed bytes.
+
 ## [0.3.0] - Unreleased
 
 - **Breaking:** the capabilities extension moved to `1.3.6.1.4.1.68082.1.1`, under 0x307's IANA Private Enterprise Number.
