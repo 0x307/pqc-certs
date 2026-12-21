@@ -579,3 +579,70 @@ impl CustomExtension {
         })
     }
 }
+
+/// First-class compliance & regulatory audit capability scope bound into a `DualPqcCert`
+/// (authorizing an app audit logger or an independent legal/financial regulator escrow key on a ledger or audit service).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ComplianceAuditScope {
+    /// Application identifier (e.g., `"mail"`, `"drive"`, `"chat"`).
+    pub app_id: String,
+    /// Target ledger or service network identifier (e.g., `"example-network-1"` or a genesis hash in hex).
+    pub network: String,
+    /// Whether this certificate is authorized to act as an independent regulator escrow recipient.
+    pub regulator_escrow: bool,
+    /// Allowed compliance audit route (e.g., `"private_record"` or `"audit"`).
+    pub allowed_route: String,
+}
+
+impl ComplianceAuditScope {
+    /// Creates a new `ComplianceAuditScope` for an application audit logger.
+    pub fn new_app_logger(
+        app_id: impl Into<String>,
+        network: impl Into<String>,
+        allowed_route: impl Into<String>,
+    ) -> Self {
+        Self {
+            app_id: app_id.into(),
+            network: network.into(),
+            regulator_escrow: false,
+            allowed_route: allowed_route.into(),
+        }
+    }
+
+    /// Creates a new `ComplianceAuditScope` for an independent legal/financial regulator escrow key.
+    pub fn new_regulator_escrow(
+        auditor_id: impl Into<String>,
+        network: impl Into<String>,
+        allowed_route: impl Into<String>,
+    ) -> Self {
+        Self {
+            app_id: auditor_id.into(),
+            network: network.into(),
+            regulator_escrow: true,
+            allowed_route: allowed_route.into(),
+        }
+    }
+
+    /// Canonical binary encoding.
+    pub fn encode(&self, w: &mut CanonicalWriter) -> CertResult<()> {
+        if self.app_id.is_empty() || self.allowed_route.is_empty() {
+            return Err(CertError::InvalidCertificate(String::from(
+                "ComplianceAuditScope app_id and allowed_route must be non-empty",
+            )));
+        }
+        w.write_str(&self.app_id)?;
+        w.write_str(&self.network)?;
+        w.write_bool(self.regulator_escrow);
+        w.write_str(&self.allowed_route)
+    }
+
+    /// Canonical binary decoding.
+    pub fn decode(r: &mut CanonicalReader<'_>) -> CertResult<Self> {
+        Ok(Self {
+            app_id: r.read_str(MAX_CLAIM_STR_LEN)?,
+            network: r.read_str(MAX_CLAIM_STR_LEN)?,
+            regulator_escrow: r.read_bool()?,
+            allowed_route: r.read_str(MAX_CLAIM_STR_LEN)?,
+        })
+    }
+}

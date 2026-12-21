@@ -38,6 +38,7 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
+pub mod audit_cert;
 pub mod cert;
 pub mod claims;
 pub mod codec;
@@ -56,13 +57,15 @@ pub mod x509;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // Ergonomic top-level re-exports matching `pqc-sig` and `pqc-kem` conventions.
+pub use audit_cert::{DualPqcCert, TbsDualPqcCert, DUAL_AUDIT_CERT_CONTEXT};
 pub use cert::{
     PqcCert, PqcCertBuilder, SerialNumber, StandalonePopProof, TbsPqcCert, ValidityWindow,
     PEM_LABEL_PQC_CERT,
 };
 pub use claims::{
-    dns_matches, nats_subject_matches, BasicConstraints, CustomExtension, EndpointSan, GossipRole,
-    KeyUsage, NameConstraints, SentinelScope, SubjectIdentity, WitanGossipScope,
+    dns_matches, nats_subject_matches, BasicConstraints, ComplianceAuditScope, CustomExtension,
+    EndpointSan, GossipRole, KeyUsage, NameConstraints, SentinelScope, SubjectIdentity,
+    WitanGossipScope,
 };
 #[cfg(any(feature = "ml-dsa", feature = "slh-dsa", feature = "fndsa"))]
 pub use crypto::PqcSigner;
